@@ -1,0 +1,62 @@
+name: Build ephoura DROP X (macOS & Windows)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    name: macOS (AU + VST3 + Standalone Universal)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build AU, VST3 & Standalone
+        run: cmake --build build --config Release --parallel 4
+
+      - name: Package macOS Plugins
+        run: |
+          mkdir -p dist-macos
+          cp -R build/DropX_artefacts/Release/VST3/*.vst3 dist-macos/
+          cp -R build/DropX_artefacts/Release/AU/*.component dist-macos/
+          cp -R build/DropX_artefacts/Release/Standalone/*.app dist-macos/
+
+      - name: Upload macOS Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ephoura-DROP-X-macOS
+          path: dist-macos/
+
+  build-windows:
+    name: Windows (VST3 + Standalone x64)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Microsoft WebView2 SDK
+        run: nuget install Microsoft.Web.WebView2 -ExcludeVersion -OutputDirectory webview2_pkg
+
+      - name: Configure CMake
+        run: cmake -B build -G "Visual Studio 17 2022" -A x64 -DWEBVIEW2_DIR="${{ github.workspace }}/webview2_pkg/Microsoft.Web.WebView2"
+
+      - name: Build VST3 & Standalone
+        run: cmake --build build --config Release --parallel 4
+
+      - name: Package Windows Plugins
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist-windows
+          Copy-Item -Recurse "build/DropX_artefacts/Release/VST3/*" "dist-windows/"
+          Copy-Item -Recurse "build/DropX_artefacts/Release/Standalone/*" "dist-windows/"
+
+      - name: Upload Windows Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ephoura-DROP-X-Windows
+          path: dist-windows/
