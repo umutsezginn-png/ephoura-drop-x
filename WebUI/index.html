@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ephoura // DROP X</title>
+<style>
+  :root {
+    --bg-chassis: #ece6dc;
+    --bg-panel: #f5f0e8;
+    --bg-well: #e2dacd;
+    --border: #d0c6b6;
+    --ink: #262422;
+    --ink-muted: #766e63;
+    --accent: #d4836a;
+    --accent-soft: rgba(212, 131, 106, 0.18);
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; margin: 0; padding: 0; }
+  html, body {
+    width: 780px;
+    height: 560px;
+    overflow: hidden;
+    background: var(--bg-chassis);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Inter, sans-serif;
+  }
+  .chassis {
+    width: 780px;
+    height: 560px;
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: linear-gradient(180deg, #f2ede5 0%, #e7dfd2 100%);
+    position: relative;
+  }
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand svg {
+    height: 22px;
+    width: auto;
+    display: block;
+  }
+  .badge {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: var(--bg-well);
+    color: var(--ink);
+    border: 1px solid var(--border);
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .bpm-pill {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 6px;
+  }
+  .bypass-btn {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .bypass-btn.active {
+    background: #262422;
+    color: #f5f0e8;
+    border-color: #262422;
+  }
+
+  /* Mode Bar */
+  .mode-bar {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .mode-btn {
+    padding: 9px 6px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    color: var(--ink-muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s ease;
+  }
+  .mode-btn .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+  .mode-btn.active {
+    background: #faf7f2;
+    color: var(--ink);
+    border-color: var(--accent);
+    box-shadow: 0 2px 8px rgba(38, 36, 34, 0.08);
+  }
+  .mode-btn.active .dot {
+    background: var(--accent);
+    transform: scale(1.2);
+  }
+
+  /* Center Stage */
+  .center-stage {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 165px 1fr 165px;
+    align-items: center;
+    gap: 14px;
+    margin: 10px 0;
+  }
+  .side-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    height: 248px;
+    justify-content: space-between;
+  }
+  .col-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+  }
+  .seg-group {
+    display: flex;
+    gap: 4px;
+    background: var(--bg-well);
+    padding: 3px;
+    border-radius: 7px;
+  }
+  .seg-btn {
+    flex: 1;
+    padding: 6px 0;
+    border: none;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .seg-btn.active {
+    background: #faf7f2;
+    color: var(--ink);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--bg-well);
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.15s ease;
+  }
+  .toggle-row.active {
+    background: #faf7f2;
+    border-color: var(--accent);
+  }
+  .toggle-row span {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--ink);
+  }
+  .toggle-led {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #c5bba9;
+    transition: background 0.15s ease;
+  }
+  .toggle-row.active .toggle-led {
+    background: var(--accent);
+  }
+  .trig-btn {
+    width: 100%;
+    padding: 8px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--bg-well);
+    color: var(--ink);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+  .trig-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  /* Dial Stage */
+  .dial-wrap {
+    position: relative;
+    width: 260px;
+    height: 260px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #kineticCanvas {
+    position: absolute;
+    inset: 0;
+    width: 260px;
+    height: 260px;
+    pointer-events: none;
+  }
+  .main-knob {
+    width: 162px;
+    height: 162px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #faf7f2 0%, #e6dfd2 70%, #d8cfc0 100%);
+    border: 2px solid #cdc3b2;
+    box-shadow: 0 12px 26px rgba(38, 36, 34, 0.14), inset 0 2px 3px rgba(255,255,255,0.8);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: ns-resize;
+    position: relative;
+    z-index: 2;
+  }
+  .knob-indicator {
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .knob-indicator::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 4px;
+    height: 14px;
+    border-radius: 3px;
+    background: var(--accent);
+  }
+  .build-val {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .build-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: var(--ink-muted);
+    margin-top: 5px;
+  }
+  .watermark {
+    margin-top: 8px;
+    opacity: 0.28;
+    height: 11px;
+  }
+
+  /* Meters */
+  .meter-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .meter-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .meter-ch {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    width: 10px;
+  }
+  .meter-track {
+    flex: 1;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--bg-well);
+    overflow: hidden;
+  }
+  .meter-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    border-radius: 4px;
+    transition: width 0.05s linear;
+  }
+
+  /* Bottom Bar (3 Analog Knobs: TRANSIENT, DRIVE, OUTPUT) */
+  .bottom-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .mini-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .mini-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .mini-name {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--ink-muted);
+  }
+  .mini-val {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .mini-knob {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #faf7f2 0%, #ded6c7 100%);
+    border: 1.5px solid #c5bba9;
+    box-shadow: 0 3px 8px rgba(38, 36, 34, 0.1);
+    position: relative;
+    cursor: ns-resize;
+  }
+  .mini-knob::after {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 3px;
+    height: 11px;
+    border-radius: 2px;
+    background: var(--ink);
+  }
+</style>
+</head>
+<body>
+<div class="chassis" id="chassis">
+  <!-- Header -->
+  <div class="header">
+    <div class="brand">
+      <!-- Authentic ephoura Vector Wordmark -->
+      <svg viewBox="0 0 340 82" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="ephoura">
+        <g fill="#262422">
+          <!-- e -->
+          <path d="M26 24c11.5 0 19.5 7.5 20.5 18.5L15.5 55.5c2.2 6.8 8.2 11.2 15.8 11.2 6.2 0 11.5-2.6 15.2-6.8l2.6 2.5C44.5 68.5 37 72 28 72 13.5 72 4 61.5 4 47.8 4 33.5 13.2 24 26 24zm-11.2 26.5l22.2-9.5c-1-7.5-5.6-12.5-11.8-12.5-7.4 0-11.8 6.8-11.8 17.5 0 1.6.4 3.1 1.4 4.5z"/>
+          <!-- p -->
+          <path d="M55 29.5l12.5-5.2v9.5c3.4-5.8 9.2-9.8 16.5-9.8 11.5 0 20 9.6 20 23.8S95.5 72 83.2 72c-6.8 0-12.4-3.4-15.7-8.8V82H55V29.5zm12.5 18.8c0 10.2 5.4 17.8 13.2 17.8 7.8 0 12.6-7.2 12.6-18.3 0-11-5-18.2-12.8-18.2-7.5 0-13 7.2-13 18.7z"/>
+          <!-- h -->
+          <path d="M111 10.5l13.2-5.8v28.5c3.5-5.6 9.2-9.2 16-9.2 9.4 0 15.6 6.2 15.6 16.8v23.5c0 2.5 1.1 3.6 2.8 3.6 1.5 0 3.1-1.1 4.4-2.8l2.2 2.2c-2.6 3.8-6.4 5.8-10.8 5.8-6.4 0-10.6-4.1-10.6-11.4V42.5c0-7.4-3.6-11.8-9.5-11.8-5.6 0-10.1 4.4-10.1 11.8v28.5H111V10.5z"/>
+          <!-- o -->
+          <path d="M191 24c14.2 0 24 10.2 24 24s-9.8 24-24 24-24-10.2-24-24 9.8-24 24-24zm0 43.2c7.8 0 12.5-7.4 12.5-19.2s-4.7-19.2-12.5-19.2-12.5 7.4-12.5 19.2 4.7 19.2 12.5 19.2z"/>
+          <!-- u + diagonal crossbar into r -->
+          <path d="M222 29.5l12.6-5.2v29.5c0 7.4 3.4 11.4 9.2 11.4 5.2 0 9.6-3.8 11.4-9.8V29.5l12.6-5.2v21.2l18.5-13.8V29.5l12.6-5.2v10.2c3.8-6.5 9.2-10.5 15.2-10.5 4.8 0 8.2 3.2 8.2 7.8 0 4.2-2.6 7-6.4 7-3.4 0-5.4-2.2-6.8-4.5-1.2-2-2.5-2.6-4.2-2.6-3.2 0-5.8 3.4-6 8.5v40.8h-12.6V39.2L244.5 69c-3.8 2.4-7.6 3.5-11.2 3.5-7.2 0-11.3-5.2-11.3-13.5V29.5z"/>
+          <!-- a -->
+          <path d="M318 24c10.5 0 17.2 5.4 17.2 15.2V71h-12.2v-7.5c-3.5 5.4-9.2 8.5-15.8 8.5-8.4 0-14.2-5.4-14.2-13.2 0-8.2 6.2-13.4 17.5-17.8l12.5-5v-1.2c0-5.4-3.4-8.4-9.2-8.4-5.4 0-9.8 2.4-13.2 6.2l-2.4-2.6C303.2 26.2 310 24 318 24zm5 20.2l-9.2 4.2c-6.2 2.8-9.2 6-9.2 10.2 0 4.4 3 7.2 7.6 7.2 5.2 0 10.8-4.2 10.8-11.2v-10.4z"/>
+        </g>
+      </svg>
+      <span class="badge">DROP X</span>
+    </div>
+    <div class="header-right">
+      <div class="bpm-pill" id="bpmDisplay">126.0 BPM</div>
+      <button class="bypass-btn" id="bypassBtn">BYPASS</button>
+    </div>
+  </div>
+
+  <!-- 6 Pastel Mode Pads -->
+  <div class="mode-bar" id="modeBar">
+    <button class="mode-btn active" data-mode="0"><span class="dot"></span>CLUB</button>
+    <button class="mode-btn" data-mode="1"><span class="dot"></span>STUTTER</button>
+    <button class="mode-btn" data-mode="2"><span class="dot"></span>UKG CHOP</button>
+    <button class="mode-btn" data-mode="3"><span class="dot"></span>TAPE</button>
+    <button class="mode-btn" data-mode="4"><span class="dot"></span>VORTEX</button>
+    <button class="mode-btn" data-mode="5"><span class="dot"></span>WASH</button>
+  </div>
+
+  <!-- Center Stage -->
+  <div class="center-stage">
+    <!-- Left Column: Curve & Toggles -->
+    <div class="side-col">
+      <div>
+        <div class="col-label" style="margin-bottom:6px;">RESPONSE CURVE</div>
+        <div class="seg-group" id="curveGroup">
+          <button class="seg-btn" data-curve="0">LIN</button>
+          <button class="seg-btn active" data-curve="1">EXP</button>
+          <button class="seg-btn" data-curve="2">S-CRV</button>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div class="col-label">DROP ENGINE</div>
+        <div class="toggle-row active" id="autoCutToggle">
+          <span>AUTO-CUT</span>
+          <div class="toggle-led"></div>
+        </div>
+        <div class="toggle-row active" id="dropImpactToggle">
+          <span>DROP IMPACT</span>
+          <div class="toggle-led"></div>
+        </div>
+      </div>
+
+      <div class="meter-box">
+        <div class="col-label">OUTPUT METER</div>
+        <div class="meter-row"><span class="meter-ch">L</span><div class="meter-track"><div class="meter-fill" id="meterL"></div></div></div>
+        <div class="meter-row"><span class="meter-ch">R</span><div class="meter-track"><div class="meter-fill" id="meterR"></div></div></div>
+      </div>
+    </div>
+
+    <!-- Center Dial + Kinetic Bauhaus Canvas -->
+    <div class="dial-wrap">
+      <canvas id="kineticCanvas" width="260" height="260"></canvas>
+      <div class="main-knob" id="buildKnob" title="Drag up/down or scroll. Double-click to reset.">
+        <div class="knob-indicator" id="buildIndicator"></div>
+        <div class="build-val" id="buildVal">0%</div>
+        <div class="build-label">BUILD</div>
+        <svg class="watermark" viewBox="0 0 340 82" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path fill="#262422" d="M26 24c11.5 0 19.5 7.5 20.5 18.5L15.5 55.5c2.2 6.8 8.2 11.2 15.8 11.2 6.2 0 11.5-2.6 15.2-6.8l2.6 2.5C44.5 68.5 37 72 28 72 13.5 72 4 61.5 4 47.8 4 33.5 13.2 24 26 24zm-11.2 26.5l22.2-9.5c-1-7.5-5.6-12.5-11.8-12.5-7.4 0-11.8 6.8-11.8 17.5 0 1.6.4 3.1 1.4 4.5z M55 29.5l12.5-5.2v9.5c3.4-5.8 9.2-9.8 16.5-9.8 11.5 0 20 9.6 20 23.8S95.5 72 83.2 72c-6.8 0-12.4-3.4-15.7-8.8V82H55V29.5zm12.5 18.8c0 10.2 5.4 17.8 13.2 17.8 7.8 0 12.6-7.2 12.6-18.3 0-11-5-18.2-12.8-18.2-7.5 0-13 7.2-13 18.7z M111 10.5l13.2-5.8v28.5c3.5-5.6 9.2-9.2 16-9.2 9.4 0 15.6 6.2 15.6 16.8v23.5c0 2.5 1.1 3.6 2.8 3.6 1.5 0 3.1-1.1 4.4-2.8l2.2 2.2c-2.6 3.8-6.4 5.8-10.8 5.8-6.4 0-10.6-4.1-10.6-11.4V42.5c0-7.4-3.6-11.8-9.5-11.8-5.6 0-10.1 4.4-10.1 11.8v28.5H111V10.5z M191 24c14.2 0 24 10.2 24 24s-9.8 24-24 24-24-10.2-24-24 9.8-24 24-24zm0 43.2c7.8 0 12.5-7.4 12.5-19.2s-4.7-19.2-12.5-19.2-12.5 7.4-12.5 19.2 4.7 19.2 12.5 19.2z M222 29.5l12.6-5.2v29.5c0 7.4 3.4 11.4 9.2 11.4 5.2 0 9.6-3.8 11.4-9.8V29.5l12.6-5.2v21.2l18.5-13.8V29.5l12.6-5.2v10.2c3.8-6.5 9.2-10.5 15.2-10.5 4.8 0 8.2 3.2 8.2 7.8 0 4.2-2.6 7-6.4 7-3.4 0-5.4-2.2-6.8-4.5-1.2-2-2.5-2.6-4.2-2.6-3.2 0-5.8 3.4-6 8.5v40.8h-12.6V39.2L244.5 69c-3.8 2.4-7.6 3.5-11.2 3.5-7.2 0-11.3-5.2-11.3-13.5V29.5z M318 24c10.5 0 17.2 5.4 17.2 15.2V71h-12.2v-7.5c-3.5 5.4-9.2 8.5-15.8 8.5-8.4 0-14.2-5.4-14.2-13.2 0-8.2 6.2-13.4 17.5-17.8l12.5-5v-1.2c0-5.4-3.4-8.4-9.2-8.4-5.4 0-9.8 2.4-13.2 6.2l-2.4-2.6C303.2 26.2 310 24 318 24zm5 20.2l-9.2 4.2c-6.2 2.8-9.2 6-9.2 10.2 0 4.4 3 7.2 7.6 7.2 5.2 0 10.8-4.2 10.8-11.2v-10.4z"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Right Column: Synced Auto-Build Triggers -->
+    <div class="side-col">
+      <div class="col-label">AUTO-BUILD SYNC</div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="trig-btn" data-bars="1">1 BAR RAMP</button>
+        <button class="trig-btn" data-bars="2">2 BAR RAMP</button>
+        <button class="trig-btn" data-bars="4">4 BAR RAMP</button>
+      </div>
+      <div style="font-size:10px; line-height:1.45; color:var(--ink-muted);">
+        Syncs automatically to DAW tempo and snaps cleanly to 0% on the drop.
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Bar: 3 Analog Knobs (No MIX knob) -->
+  <div class="bottom-bar">
+    <div class="mini-card">
+      <div class="mini-meta">
+        <span class="mini-name">TRANSIENT</span>
+        <span class="mini-val" id="transientVal">0%</span>
+      </div>
+      <div class="mini-knob" id="transientKnob" data-param="transient" data-min="-1" data-max="1" data-def="0"></div>
+    </div>
+    <div class="mini-card">
+      <div class="mini-meta">
+        <span class="mini-name">DRIVE</span>
+        <span class="mini-val" id="driveVal">25%</span>
+      </div>
+      <div class="mini-knob" id="driveKnob" data-param="drive" data-min="0" data-max="1" data-def="0.25"></div>
+    </div>
+    <div class="mini-card">
+      <div class="mini-meta">
+        <span class="mini-name">OUTPUT</span>
+        <span class="mini-val" id="outputVal">0.0 dB</span>
+      </div>
+      <div class="mini-knob" id="outputKnob" data-param="output" data-min="-12" data-max="6" data-def="0"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const MODE_COLORS = [
+    '#d4836a', // CLUB - Dusty Terracotta
+    '#c99755', // STUTTER - Warm Ochre
+    '#7c9a84', // UKG CHOP - Muted Sage
+    '#b86e75', // TAPE - Dusty Rose
+    '#6f85a6', // VORTEX - Slate Periwinkle
+    '#9a84ad'  // WASH - Soft Lavender
+  ];
+
+  const state = {
+    build: 0,
+    mode: 0,
+    curve: 1,
+    autoCut: true,
+    dropImpact: true,
+    bypass: false,
+    transient: 0,
+    drive: 0.25,
+    output: 0,
+    meterL: 0,
+    meterR: 0,
+    bpm: 126,
+    trigBars: 0,
+    shockwave: 0
+  };
+
+  function emitToHost(event, payload) {
+    if (window.__JUCE__ && window.__JUCE__.backend) {
+      window.__JUCE__.backend.emitEvent(event, payload);
+    }
+  }
+
+  function setParam(id, value) {
+    state[id] = value;
+    emitToHost('setParam', { id, value });
+    renderUI();
+  }
+
+  function renderUI() {
+    const color = MODE_COLORS[state.mode] || MODE_COLORS[0];
+    document.documentElement.style.setProperty('--accent', color);
+
+    document.getElementById('buildVal').textContent = Math.round(state.build * 100) + '%';
+    const deg = -135 + state.build * 270;
+    document.getElementById('buildIndicator').style.transform = `rotate(${deg}deg)`;
+
+    document.getElementById('bpmDisplay').textContent = state.bpm.toFixed(1) + ' BPM';
+    document.getElementById('bypassBtn').classList.toggle('active', state.bypass);
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.mode) === state.mode);
+    });
+    document.querySelectorAll('.seg-btn').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.curve) === state.curve);
+    });
+    document.getElementById('autoCutToggle').classList.toggle('active', state.autoCut);
+    document.getElementById('dropImpactToggle').classList.toggle('active', state.dropImpact);
+
+    document.querySelectorAll('.trig-btn').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.bars) === state.trigBars);
+    });
+
+    // Mini knobs
+    const tPct = Math.round(state.transient * 100);
+    document.getElementById('transientVal').textContent = (tPct > 0 ? '+' : '') + tPct + '%';
+    document.getElementById('transientKnob').style.transform = `rotate(${state.transient * 135}deg)`;
+
+    document.getElementById('driveVal').textContent = Math.round(state.drive * 100) + '%';
+    document.getElementById('driveKnob').style.transform = `rotate(${-135 + state.drive * 270}deg)`;
+
+    document.getElementById('outputVal').textContent = (state.output > 0 ? '+' : '') + state.output.toFixed(1) + ' dB';
+    const outNorm = (state.output + 12) / 18;
+    document.getElementById('outputKnob').style.transform = `rotate(${-135 + outNorm * 270}deg)`;
+
+    document.getElementById('meterL').style.width = Math.min(100, state.meterL * 100) + '%';
+    document.getElementById('meterR').style.width = Math.min(100, state.meterR * 100) + '%';
+  }
+
+  // Drag helper for knobs
+  function attachKnob(el, paramId, min, max, defVal) {
+    let dragging = false, startY = 0, startVal = 0;
+    el.addEventListener('pointerdown', e => {
+      dragging = true;
+      startY = e.clientY;
+      startVal = state[paramId];
+      el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const delta = (startY - e.clientY) / 150;
+      const next = Math.max(min, Math.min(max, startVal + delta * (max - min)));
+      setParam(paramId, next);
+    });
+    el.addEventListener('pointerup', () => { dragging = false; });
+    el.addEventListener('dblclick', () => setParam(paramId, defVal));
+    el.addEventListener('wheel', e => {
+      e.preventDefault();
+      const step = (max - min) * 0.03 * (e.deltaY < 0 ? 1 : -1);
+      setParam(paramId, Math.max(min, Math.min(max, state[paramId] + step)));
+    }, { passive: false });
+  }
+
+  attachKnob(document.getElementById('buildKnob'), 'build', 0, 1, 0);
+  attachKnob(document.getElementById('transientKnob'), 'transient', -1, 1, 0);
+  attachKnob(document.getElementById('driveKnob'), 'drive', 0, 1, 0.25);
+  attachKnob(document.getElementById('outputKnob'), 'output', -12, 6, 0);
+
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => setParam('mode', Number(btn.dataset.mode)));
+  });
+  document.querySelectorAll('.seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => setParam('curve', Number(btn.dataset.curve)));
+  });
+  document.getElementById('autoCutToggle').addEventListener('click', () => setParam('autoCut', !state.autoCut));
+  document.getElementById('dropImpactToggle').addEventListener('click', () => setParam('dropImpact', !state.dropImpact));
+  document.getElementById('bypassBtn').addEventListener('click', () => setParam('bypass', !state.bypass));
+
+  document.querySelectorAll('.trig-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const bars = Number(btn.dataset.bars);
+      emitToHost('triggerBars', { bars: state.trigBars === bars ? 0 : bars });
+    });
+  });
+
+  // Receive telemetry & state from JUCE 8
+  if (window.__JUCE__ && window.__JUCE__.backend) {
+    window.__JUCE__.backend.addEventListener('state', data => {
+      Object.assign(state, data);
+      renderUI();
+    });
+    window.__JUCE__.backend.addEventListener('telemetry', data => {
+      Object.assign(state, data);
+      if (data.dropFlash) state.shockwave = 1.0;
+      renderUI();
+    });
+    emitToHost('uiReady', {});
+  }
+
+  // 60fps Minimal Bauhaus Analog Dial Animation
+  const canvas = document.getElementById('kineticCanvas');
+  const ctx = canvas.getContext('2d');
+  let animT = 0;
+
+  function animate() {
+    animT += 0.016 * (1 + state.build * 3.5);
+    ctx.clearRect(0, 0, 260, 260);
+    const cx = 130, cy = 130;
+    const color = MODE_COLORS[state.mode] || MODE_COLORS[0];
+
+    // Background track arc
+    ctx.beginPath();
+    ctx.arc(cx, cy, 102, Math.PI * 0.75, Math.PI * 2.25);
+    ctx.strokeStyle = '#d8cfc0';
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    // Active build arc
+    if (state.build > 0.002) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, 102, Math.PI * 0.75, Math.PI * 0.75 + state.build * Math.PI * 1.5);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+
+    // Subtle analog tick marks
+    const energy = Math.max(state.meterL, state.meterR);
+    for (let i = 0; i < 24; i++) {
+      const a = Math.PI * 0.75 + (i / 23) * Math.PI * 1.5;
+      const pulse = (i / 23 <= state.build) ? (energy * 6) : 0;
+      const r1 = 113;
+      const r2 = 118 + pulse;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+      ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+      ctx.strokeStyle = (i / 23 <= state.build) ? color : '#c9bfb0';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
+
+    // Drop Shockwave Ring
+    if (state.shockwave > 0.01) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, 85 + (1 - state.shockwave) * 42, 0, Math.PI * 2);
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = state.shockwave * 0.7;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      state.shockwave *= 0.91;
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  renderUI();
+  animate();
+</script>
+</body>
+</html>
